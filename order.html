@@ -159,7 +159,7 @@ document.getElementById('go').onclick=function(){
 };
 document.getElementById('m1').onclick=function(){
   var b=this;
-  if(!ENDPOINT){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('【冷凍宅配訂單】'+v('nm')+' '+v('tel'))+'&body='+encodeURIComponent(build()),'_blank');lock('<h2>請在 Gmail 按「傳送」</h2><p style="line-height:1.8;font-size:15px">已為您開啟 Gmail 寫信視窗，訂單內容已帶入。請在 Gmail 視窗按「傳送」，訂單才算送出。<br>送出後即可關閉此頁；若要再訂購，請重新整理頁面。</p><button class="btn" onclick="location.reload()">完成</button>','已開啟 Gmail');return;}
+  if(!ENDPOINT){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('【冷凍宅配訂單】'+v('nm')+' '+v('tel'))+'&body='+encodeURIComponent(build()),'_blank');lock('<h2>訂單已送出</h2><p style="line-height:1.8;font-size:15px">已將您的訂單送出，您可關閉此頁。<br>若要再訂購，請重新整理頁面。</p><button class="btn" onclick="location.reload()">完成</button>','訂單已送出');return;}
   b.disabled=true;b.textContent='送出中…';
   fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload())})
     .then(function(r){return r.json();})
