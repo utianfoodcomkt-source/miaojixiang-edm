@@ -16,7 +16,8 @@ section{padding:16px}
 h2{margin:0 0 10px;color:#b3201f;font-size:19px;letter-spacing:2px}
 label{display:block;font-size:14px;margin:10px 0 4px;font-weight:bold}
 label i{color:#b3201f;font-style:normal}
-input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10px;border:1px solid #d9c8a0;border-radius:8px;font-size:16px;font-family:inherit}
+.hn{font-size:12px;color:#8a7860;margin:-2px 0 6px;line-height:1.6}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea{width:100%;padding:10px;border:1px solid #d9c8a0;border-radius:8px;font-size:16px;font-family:inherit}
 .rd label{display:inline-block;font-weight:normal;margin:4px 14px 0 0}
 .it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f0e4c8}
 .it .n{flex:1;min-width:0}
@@ -32,11 +33,11 @@ input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #e0b64a;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:600px;margin:0 auto}
 #bar div{font-size:14px}#bar strong{color:#b3201f;font-size:22px}
 .btn{background:#b3201f;color:#fff;border:0;border-radius:24px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit}
-.btn.g{background:#e8c25a;color:#7a1413}.btn.o{background:#fff;color:#b3201f;border:1px solid #b3201f}
-#err{color:#b3201f;font-size:14px;margin-top:8px;display:none}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.o{background:#fff;color:#b3201f;border:1px solid #b3201f}
 #md{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
 #md .bx{background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px}
-#md textarea{height:230px;font-size:14px}
+#md textarea{height:260px;font-size:14px}
 #md .bx .btn{display:block;width:100%;margin-top:8px}
 </style>
 </head>
@@ -48,8 +49,12 @@ input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10
 <h2>客戶基本資料</h2>
 <label>客戶姓名 <i>*</i></label><input type="text" id="nm" autocomplete="name">
 <label>聯絡電話 <i>*</i></label><input type="tel" id="tel" autocomplete="tel">
+<label>電子信箱 <i>*</i></label><input type="email" id="em" autocomplete="email">
+<div class="hn">訂單成立後，會寄一份訂單副本到這個信箱。</div>
 <label>送貨地址 <i>*</i></label><input type="text" id="ad" autocomplete="street-address">
-<label>指定到貨日 <i>*</i></label><input type="date" id="dt">
+<label>希望到貨日 <i>*</i></label>
+<div class="hn">此日期僅為您的期望，非實際到貨日。實際到貨日由店家確認後回覆。</div>
+<input type="date" id="dt">
 <label>到貨時段 <i>*</i></label>
 <div class="rd"><label><input type="radio" name="tm" value="13:00 前"> 13:00 前</label><label><input type="radio" name="tm" value="14 時～18 時"> 14 時～18 時</label></div>
 <label>備註</label><textarea id="rm" rows="2"></textarea>
@@ -75,17 +80,17 @@ input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10
 
 <div id="bar"><div>共 <span id="cn">0</span> 件<br><strong id="tt">$0</strong></div><button class="btn" id="go">確認訂單</button></div>
 
-<div id="md"><div class="bx">
+<div id="md"><div class="bx" id="bx">
 <h2>請確認訂單內容</h2>
 <textarea id="tx" readonly></textarea>
-<p style="font-size:13px;color:#6b5a45;line-height:1.7;margin:8px 0 0">按下方按鈕後，會開啟信件並帶入以上內容，請按「傳送」才算完成。收到信後，我們會回覆確認與匯款資訊。</p>
-<button class="btn" id="m1">用手機郵件 App 寄出</button>
-<button class="btn g" id="m2">用 Gmail 網頁寄出</button>
-<button class="btn o" id="m3">複製訂單內容</button>
+<p style="font-size:13px;color:#6b5a45;line-height:1.7;margin:8px 0 0">按「送出訂單」後，訂單會送到店家，並寄一份副本到您填寫的信箱。實際到貨日由店家確認後回覆。</p>
+<button class="btn" id="m1">送出訂單</button>
 <button class="btn o" id="m4" style="border-color:#999;color:#666">返回修改</button>
 </div></div>
 
 <script>
+// 貼上 Google Apps Script「網頁應用程式」網址（見 Code.gs 說明）。留空時會改開 Gmail 網頁寫信備援。
+var ENDPOINT="";
 var MAIL="utianfoodco.mkt@gmail.com";
 // [品名, 備註, 單位, 價格]
 var D=[
@@ -125,31 +130,42 @@ function sum(){
   return [t,c];
 }
 var d0=new Date();d0.setDate(d0.getDate()+1);
-document.getElementById('dt').min=d0.toISOString().slice(0,10);
+document.getElementById('dt').min=d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2);
 function v(id){return document.getElementById(id).value.trim();}
+function slot(){return document.querySelector('input[name=tm]:checked').value;}
 function build(){
-  var s=sum(),tm=document.querySelector('input[name=tm]:checked');
-  var L=['【妙吉祥 冷凍宅配訂單】','','客戶姓名：'+v('nm'),'聯絡電話：'+v('tel'),'送貨地址：'+v('ad'),'指定到貨日：'+v('dt'),'到貨時段：'+tm.value,'備註：'+(v('rm')||'無'),'','訂購品項：'];
+  var s=sum();
+  var L=['【妙吉祥 冷凍宅配訂單】','','客戶姓名：'+v('nm'),'聯絡電話：'+v('tel'),'電子信箱：'+v('em'),'送貨地址：'+v('ad'),'希望到貨日：'+v('dt')+'（非實際到貨日，以店家確認為準）','到貨時段：'+slot(),'備註：'+(v('rm')||'無'),'','訂購品項：'];
   Q.forEach(function(q,i){if(q){var d=D[i];L.push('．'+d[0]+(d[1]?'（'+d[1]+'）':'')+' $'+d[3]+'/'+d[2]+' × '+q+' ＝ $'+(q*d[3]).toLocaleString());}});
   L.push('','共 '+s[1]+' 件，總金額 $'+s[0].toLocaleString()+'（不含運費）');
   return L.join('\n');
 }
-var md=document.getElementById('md'),er=null;
+function payload(){
+  return {name:v('nm'),tel:v('tel'),email:v('em'),addr:v('ad'),date:v('dt'),slot:slot(),note:v('rm'),
+    items:Q.map(function(q,i){return q?[D[i][0],D[i][1],D[i][2],D[i][3],q]:null}).filter(Boolean)};
+}
+var md=document.getElementById('md');
 document.getElementById('go').onclick=function(){
   var miss=[];
-  if(!v('nm'))miss.push('姓名');if(!v('tel'))miss.push('電話');if(!v('ad'))miss.push('地址');
-  if(!v('dt'))miss.push('到貨日');if(!document.querySelector('input[name=tm]:checked'))miss.push('到貨時段');
+  if(!v('nm'))miss.push('姓名');if(!v('tel'))miss.push('電話');
+  if(!/^\S+@\S+\.\S+$/.test(v('em')))miss.push('正確的電子信箱');
+  if(!v('ad'))miss.push('地址');
+  if(!v('dt'))miss.push('希望到貨日');if(!document.querySelector('input[name=tm]:checked'))miss.push('到貨時段');
   if(sum()[1]===0)miss.push('至少一項商品');
   if(miss.length){alert('請填寫或選擇：'+miss.join('、'));return;}
   document.getElementById('tx').value=build();md.style.display='flex';
 };
-function subj(){return '【冷凍宅配訂單】'+v('nm')+' '+v('tel');}
-document.getElementById('m1').onclick=function(){location.href='mailto:'+MAIL+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(build());};
-document.getElementById('m2').onclick=function(){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent(subj())+'&body='+encodeURIComponent(build()),'_blank');};
-document.getElementById('m3').onclick=function(){
-  var t=document.getElementById('tx');t.select();
-  try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
-  alert('已複製。請貼到 LINE 或電子郵件（'+MAIL+'）傳給我們。');
+document.getElementById('m1').onclick=function(){
+  var b=this;
+  if(!ENDPOINT){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('【冷凍宅配訂單】'+v('nm')+' '+v('tel'))+'&body='+encodeURIComponent(build()),'_blank');return;}
+  b.disabled=true;b.textContent='送出中…';
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload())})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j.ok)throw 0;
+      document.getElementById('bx').innerHTML='<h2>訂單已送出</h2><p style="line-height:1.8;font-size:15px">謝謝您的訂購！訂單副本已寄到 <b>'+v('em').replace(/[<>&"]/g,'')+'</b>，若沒看到請查看垃圾郵件匣。<br>店家確認後會回覆實際到貨日與匯款資訊。</p><button class="btn" onclick="location.reload()">完成</button>';
+    })
+    .catch(function(){b.disabled=false;b.textContent='送出訂單';alert('訂單沒有送出成功，請稍後再試，或來電 07-7803211 訂購。');});
 };
 document.getElementById('m4').onclick=function(){md.style.display='none';};
 </script>
