@@ -144,8 +144,10 @@ function payload(){
   return {name:v('nm'),tel:v('tel'),email:v('em'),addr:v('ad'),date:v('dt'),slot:slot(),note:v('rm'),
     items:Q.map(function(q,i){return q?[D[i][0],D[i][1],D[i][2],D[i][3],q]:null}).filter(Boolean)};
 }
-var md=document.getElementById('md');
+var md=document.getElementById('md'),sent=false;
+function lock(html,label){sent=true;document.getElementById('bx').innerHTML=html;var g=document.getElementById('go');g.disabled=true;g.textContent=label;}
 document.getElementById('go').onclick=function(){
+  if(sent){alert('訂單已送出，請勿重複送出。若要再訂購，請重新整理頁面。');return;}
   var miss=[];
   if(!v('nm'))miss.push('姓名');if(!v('tel'))miss.push('電話');
   if(!/^\S+@\S+\.\S+$/.test(v('em')))miss.push('正確的電子信箱');
@@ -157,13 +159,13 @@ document.getElementById('go').onclick=function(){
 };
 document.getElementById('m1').onclick=function(){
   var b=this;
-  if(!ENDPOINT){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('【冷凍宅配訂單】'+v('nm')+' '+v('tel'))+'&body='+encodeURIComponent(build()),'_blank');return;}
+  if(!ENDPOINT){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('【冷凍宅配訂單】'+v('nm')+' '+v('tel'))+'&body='+encodeURIComponent(build()),'_blank');lock('<h2>請在 Gmail 按「傳送」</h2><p style="line-height:1.8;font-size:15px">已為您開啟 Gmail 寫信視窗，訂單內容已帶入。請在 Gmail 視窗按「傳送」，訂單才算送出。<br>送出後即可關閉此頁；若要再訂購，請重新整理頁面。</p><button class="btn" onclick="location.reload()">完成</button>','已開啟 Gmail');return;}
   b.disabled=true;b.textContent='送出中…';
   fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload())})
     .then(function(r){return r.json();})
     .then(function(j){
       if(!j.ok)throw 0;
-      document.getElementById('bx').innerHTML='<h2>訂單已送出</h2><p style="line-height:1.8;font-size:15px">謝謝您的訂購！訂單副本已寄到 <b>'+v('em').replace(/[<>&"]/g,'')+'</b>，若沒看到請查看垃圾郵件匣。<br>店家確認後會回覆實際到貨日與匯款資訊。</p><button class="btn" onclick="location.reload()">完成</button>';
+      lock('<h2>訂單已送出</h2><p style="line-height:1.8;font-size:15px">謝謝您的訂購！訂單副本已寄到 <b>'+v('em').replace(/[<>&"]/g,'')+'</b>，若沒看到請查看垃圾郵件匣。<br>店家確認後會回覆實際到貨日與匯款資訊。</p><button class="btn" onclick="location.reload()">完成</button>','訂單已送出');
     })
     .catch(function(){b.disabled=false;b.textContent='送出訂單';alert('訂單沒有送出成功，請稍後再試，或來電 07-7803211 訂購。');});
 };
