@@ -46,18 +46,20 @@ input[type=text],input[type=tel],input[type=email],input[type=date],textarea{wid
 <header><small>就 素 快 炒</small><h1>妙吉祥</h1><p>冷凍宅配訂購單</p></header>
 
 <section>
+<form id="cf" autocomplete="on" onsubmit="return false">
 <h2>客戶基本資料</h2>
-<label>客戶姓名 <i>*</i></label><input type="text" id="nm" autocomplete="name">
-<label>聯絡電話 <i>*</i></label><input type="tel" id="tel" autocomplete="tel">
-<label>電子信箱 <i>*</i></label><input type="email" id="em" autocomplete="email">
+<label>客戶姓名 <i>*</i></label><input type="text" id="nm" name="name" autocomplete="name">
+<label>聯絡電話 <i>*</i></label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel">
+<label>電子信箱 <i>*</i></label><input type="email" id="em" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div class="hn">訂單成立後，會寄一份訂單副本到這個信箱。</div>
-<label>送貨地址 <i>*</i></label><input type="text" id="ad" autocomplete="street-address">
+<label>送貨地址 <i>*</i></label><input type="text" id="ad" name="address" autocomplete="street-address">
 <label>希望到貨日 <i>*</i></label>
 <div class="hn">此日期僅為您的期望，非實際到貨日。實際到貨日由店家確認後回覆。</div>
 <input type="date" id="dt">
 <label>到貨時段 <i>*</i></label>
-<div class="rd"><label><input type="radio" name="tm" value="13:00 前"> 13:00 前</label><label><input type="radio" name="tm" value="14 時～18 時"> 14 時～18 時</label></div>
+<div class="rd"><label><input type="radio" name="tm" value="13:00 前"> 13:00 前</label><label><input type="radio" name="tm" value="14:00-18:00"> 14:00-18:00</label></div>
 <label>備註</label><textarea id="rm" rows="2"></textarea>
+</form>
 </section>
 
 <section>
