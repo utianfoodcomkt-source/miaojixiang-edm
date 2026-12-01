@@ -94,6 +94,7 @@ input[type=text],input[type=tel],input[type=email],input[type=date],textarea{wid
 // 貼上 Google Apps Script「網頁應用程式」網址（見 Code.gs 說明）。留空時會改開 Gmail 網頁寫信備援。
 var ENDPOINT="https://script.google.com/macros/s/AKfycbzH-C6N_Ss3apn2iUDeO9rdIDnJj3zZBch9OhD48T-Mo4Eux2nwuQ40qY5eifXWeqEZ/exec";
 var MAIL="utianfoodco.mkt@gmail.com";
+var MAXQ=10; // 每項商品最多可訂購數量
 // [品名, 備註, 單位, 價格]
 var D=[
 ["巴東咖哩","蛋奶素・經典南洋風味咖哩","包",560],
@@ -120,7 +121,9 @@ D.forEach(function(d,i){
 });
 ls.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  var i=+b.dataset.i;Q[i]=Math.max(0,Math.min(99,Q[i]+ +b.dataset.d));
+  var i=+b.dataset.i,n=Q[i]+ +b.dataset.d;
+  if(n>MAXQ){alert('每項商品最多訂購 '+MAXQ+' 件，如需更多請來電 07-7803211。');return;}
+  Q[i]=Math.max(0,n);
   document.getElementById('q'+i).textContent=Q[i];
   document.getElementById('r'+i).classList.toggle('on',Q[i]>0);
   sum();
