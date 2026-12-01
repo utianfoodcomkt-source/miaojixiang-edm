@@ -1210,4 +1210,4 @@ document.querySelectorAll('a.chip').forEach(function(a){a.addEventListener('clic
 
 
 
-</body></html>
+<script>window.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;if((a.getAttribute('href')||'').charAt(0)==='#')return;e.stopImmediatePropagation();},true);</script></body></html>
